@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query
 
-from app.repositories.students import StudentRepository
 from app.schemas import StudentCreate, StudentRead
+from app.repositories.students import StudentRepository
 from app.services.students import StudentNotFoundError, StudentService
 
 router = APIRouter(prefix="/students", tags=["students"])

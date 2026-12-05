@@ -1,4 +1,4 @@
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 from typing import Annotated
 
 StudentName = Annotated[
@@ -6,11 +6,40 @@ StudentName = Annotated[
     StringConstraints(min_length=1, max_length=100, strip_whitespace=True)
 ]
 
+CourseTitle = Annotated[
+    str,
+    StringConstraints(min_length=1, max_length=100, strip_whitespace=True)
+]
+
+StudentId = Annotated[
+    int,
+    Field(gt=0)
+]
+
+CourseId = Annotated[
+    int,
+    Field(gt=0)
+]
 
 class StudentCreate(BaseModel):
     name: StudentName
 
-
 class StudentRead(BaseModel):
     id: int
     name: StudentName
+
+class CourseCreate(BaseModel):
+    title: CourseTitle
+
+class CourseRead(BaseModel):
+    id: int
+    title: CourseTitle
+
+class EnrollmentCreate(BaseModel):
+    student_id: StudentId
+    course_id: CourseId
+
+class EnrollmentRead(BaseModel):
+    id: int
+    student_id: StudentId
+    course_id: CourseId
