@@ -1,14 +1,14 @@
 from fastapi import APIRouter, HTTPException
 
 from app.schemas import EnrollmentCreate, EnrollmentRead
-from app.repositories.enrollments import EnrollmentRepository
+from app.dependencies import enrollment_repository, student_repository, course_repository
 from app.services.enrollments import EnrollmentService, AlreadyEnrolledError
 from app.services.students import StudentNotFoundError
 from app.services.courses import CourseNotFoundError
 
 router = APIRouter(prefix="/enrollments", tags=["enrollments"])
 
-service = EnrollmentService(EnrollmentRepository(), None, None)
+service = EnrollmentService(enrollment_repository, student_repository, course_repository)
 
 @router.post("", response_model=EnrollmentRead, status_code=201)
 def enroll_student(enrollment_data: EnrollmentCreate):

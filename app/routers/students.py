@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 
 from app.schemas import StudentCreate, StudentRead
-from app.repositories.students import StudentRepository
+from app.dependencies import student_repository
 from app.services.students import StudentNotFoundError, StudentService
 
 router = APIRouter(prefix="/students", tags=["students"])
@@ -15,7 +15,7 @@ StudentNameQuery = Annotated[
     Query(min_length=1)
 ]
 
-service = StudentService(StudentRepository())
+service = StudentService(student_repository)
 
 @router.post("", response_model=StudentRead, status_code=201)
 def create_student(student_data: StudentCreate):

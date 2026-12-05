@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 
 from app.schemas import CourseCreate, CourseRead
-from app.repositories.courses import CourseRepository
+from app.dependencies import course_repository
 from app.services.courses import CourseNotFoundError, CourseService
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -15,7 +15,7 @@ CourseTitleQuery = Annotated[
     Query(min_length=1)
 ]
 
-service = CourseService(CourseRepository())
+service = CourseService(course_repository)
 
 @router.post("", response_model=CourseRead, status_code=201)
 def create_course(course_data: CourseCreate):
