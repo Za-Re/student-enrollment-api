@@ -1,9 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Depends
 
 from app.schemas import CourseCreate, CourseRead
-from app.dependencies import course_repository
+from app.dependencies import get_course_service
 from app.services.courses import CourseNotFoundError, CourseService
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -15,18 +15,19 @@ CourseTitleQuery = Annotated[
     Query(min_length=1)
 ]
 
-service = CourseService(course_repository)
-
 @router.post("", response_model=CourseRead, status_code=201)
-def create_course(course_data: CourseCreate):
+def create_course(course_data: CourseCreate,
+                  service: Annotated[CourseService, Depends(get_course_service)]):
     return service.create_course(course_data.title)
 
 @router.get("", response_model=list[CourseRead])
-def get_courses(title: CourseTitleQuery = None):    
+def get_courses(service: Annotated[CourseService, Depends(get_course_service)],
+                title: CourseTitleQuery = None):
     return service.list_courses(title)
 
 @router.get("/{course_id}", response_model=CourseRead)
-def get_course(course_id: CourseID):
+def get_course(course_id: CourseID,
+               service: Annotated[CourseService, Depends(get_course_service)]):
     try:
         return service.get_course(course_id)
     except CourseNotFoundError as e:

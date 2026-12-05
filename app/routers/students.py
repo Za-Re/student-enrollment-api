@@ -1,9 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Depends
 
 from app.schemas import StudentCreate, StudentRead
-from app.dependencies import student_repository
+from app.dependencies import get_student_service
 from app.services.students import StudentNotFoundError, StudentService
 
 router = APIRouter(prefix="/students", tags=["students"])
@@ -15,19 +15,20 @@ StudentNameQuery = Annotated[
     Query(min_length=1)
 ]
 
-service = StudentService(student_repository)
-
 @router.post("", response_model=StudentRead, status_code=201)
-def create_student(student_data: StudentCreate):
+def create_student(student_data: StudentCreate,
+                   service: Annotated[StudentService, Depends(get_student_service)]):
     return service.create_student(student_data.name)
 
 
 @router.get("", response_model=list[StudentRead])
-def get_students(name: StudentNameQuery = None):
+def get_students(service: Annotated[StudentService, Depends(get_student_service)],
+                 name: StudentNameQuery = None):
     return service.list_students(name)
 
 @router.get("/{student_id}", response_model=StudentRead)
-def get_student(student_id: StudentID):
+def get_student(student_id: StudentID,
+                service: Annotated[StudentService, Depends(get_student_service)]):
     try:
         return service.get_student(student_id)
     except StudentNotFoundError as e:
