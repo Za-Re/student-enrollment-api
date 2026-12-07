@@ -11,8 +11,6 @@ from app.services.courses import CourseService
 from app.services.enrollments import EnrollmentService
 from app.services.students import StudentService
 
-enrollment_repository = EnrollmentRepository()
-
 def get_session():
     with SessionLocal() as session:
         yield session
@@ -27,7 +25,8 @@ def get_course_service(session: SessionDep):
 
 def get_enrollment_service(session: SessionDep):
     return EnrollmentService(
-        enrollment_repository,
+        session,
+        EnrollmentRepository(session),
         StudentRepository(session),
         CourseRepository(session),
     )

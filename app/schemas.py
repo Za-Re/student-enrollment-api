@@ -44,6 +44,8 @@ class EnrollmentCreate(BaseModel):
     course_id: CourseId
 
 class EnrollmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     student_id: StudentId
     course_id: CourseId
