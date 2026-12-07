@@ -1,34 +1,24 @@
-from datetime import datetime
-from itertools import count
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from pydantic import BaseModel
-
-class StudentRecord(BaseModel):
-    id: int
-    name: str
-    created_at: datetime
+from app.models import Student
 
 class StudentRepository:
-    def __init__(self):
-        self.students: list[StudentRecord] = []
-        self.student_id_counter = count(1)
+    def __init__(self, session: Session):
+        self.session = session
 
-    def add(self, name: str) -> StudentRecord:
-        student = StudentRecord(
-            id=next(self.student_id_counter),
-            name=name,
-            created_at=datetime.now()
-        )
-        self.students.append(student)
+    def add(self, name: str) -> Student:
+        student = Student(name=name)
+        self.session.add(student)
+        self.session.flush()
         return student
+        
 
-    def list_all(self, name_filter: str | None = None) -> list[StudentRecord]:
+    def list_all(self, name_filter: str | None = None) -> list[Student]:
+        stmt = select(Student).order_by(Student.id)
         if name_filter:
-            return [student for student in self.students if name_filter.lower() in student.name.lower()]
-        return list(self.students)
+            stmt = stmt.where(Student.name.icontains(name_filter, autoescape=True))
+        return list(self.session.scalars(stmt))
 
-    def get(self, student_id: int) -> StudentRecord | None:
-        for student in self.students:
-            if student.id == student_id:
-                return student
-        return None
+    def get(self, student_id: int) -> Student | None:
+        return self.session.get(Student, student_id)

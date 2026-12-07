@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, ConfigDict
 from typing import Annotated
 
 StudentName = Annotated[
@@ -25,6 +25,8 @@ class StudentCreate(BaseModel):
     name: StudentName
 
 class StudentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     name: StudentName
 
