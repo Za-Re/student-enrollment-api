@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.models import Enrollment
 
@@ -34,8 +35,14 @@ class EnrollmentService:
         if existing_enrollment is not None:
             raise AlreadyEnrolledError(f"Enrollment for student {student_id} and course {course_id} already exists.")   
 
-        enrollment = self.repository.add(student_id, course_id)
-        self.session.commit()
+        try:
+            enrollment = self.repository.add(student_id, course_id)
+            self.session.commit()
+        except IntegrityError as e:
+            self.session.rollback()
+            if e.orig.diag.constraint_name == "uq_enrollments_student_course":
+                raise AlreadyEnrolledError(f"Enrollment for student {student_id} and course {course_id} already exists.") from e
+            raise
         return enrollment
 
     def list_enrollments(self) -> list[Enrollment]:
