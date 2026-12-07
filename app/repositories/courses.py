@@ -1,34 +1,23 @@
-from datetime import datetime
-from itertools import count
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from pydantic import BaseModel
-
-class CourseRecord(BaseModel):
-    id: int
-    title: str
-    created_at: datetime
+from app.models import Course
 
 class CourseRepository:
-    def __init__(self):
-        self.courses: list[CourseRecord] = []
-        self.course_id_counter = count(1)
+    def __init__(self, session: Session):
+        self.session = session
 
-    def add(self, title: str) -> CourseRecord:
-        course = CourseRecord(
-            id=next(self.course_id_counter),
-            title=title,
-            created_at=datetime.now()
-        )
-        self.courses.append(course)
+    def add(self, title: str) -> Course:
+        course = Course(title=title)
+        self.session.add(course)
+        self.session.flush()
         return course
 
-    def list_all(self, title_filter: str | None = None) -> list[CourseRecord]:
+    def list_all(self, title_filter: str | None = None) -> list[Course]:
+        stmt = select(Course).order_by(Course.id)
         if title_filter:
-            return [course for course in self.courses if title_filter.lower() in course.title.lower()]
-        return list(self.courses)
+            stmt = stmt.where(Course.title.icontains(title_filter, autoescape=True))
+        return list(self.session.scalars(stmt))
 
-    def get(self, course_id: int) -> CourseRecord | None:
-        for course in self.courses:
-            if course.id == course_id:
-                return course
-        return None
+    def get(self, course_id: int) -> Course| None:
+        return self.session.get(Course, course_id)

@@ -1,4 +1,4 @@
-from sqlalchemy import Session
+from sqlalchemy.orm import Session
 
 from app.models import Student
 from app.repositories.students import StudentRepository

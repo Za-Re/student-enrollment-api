@@ -1,19 +1,25 @@
-from app.repositories.courses import CourseRepository, CourseRecord
+from sqlalchemy.orm import Session
+
+from app.models import Course
+from app.repositories.courses import CourseRepository
 
 class CourseNotFoundError(Exception):
     pass
 
 class CourseService:
-    def __init__(self, repository: CourseRepository):
+    def __init__(self, session: Session, repository: CourseRepository):
+        self.session = session
         self.repository = repository
 
-    def create_course(self, title: str) -> CourseRecord:
-        return self.repository.add(title)
+    def create_course(self, title: str) -> Course:
+        course = self.repository.add(title)
+        self.session.commit()
+        return course
 
-    def list_courses(self, title_filter: str | None = None) -> list[CourseRecord]:
+    def list_courses(self, title_filter: str | None = None) -> list[Course]:
         return self.repository.list_all(title_filter)
 
-    def get_course(self, course_id: int) -> CourseRecord:
+    def get_course(self, course_id: int) -> Course:
        course = self.repository.get(course_id)
        if course is None:
            raise CourseNotFoundError(f"Course with ID {course_id} not found.")

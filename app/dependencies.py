@@ -11,7 +11,6 @@ from app.services.courses import CourseService
 from app.services.enrollments import EnrollmentService
 from app.services.students import StudentService
 
-course_repository = CourseRepository()
 enrollment_repository = EnrollmentRepository()
 
 def get_session():
@@ -23,8 +22,12 @@ SessionDep = Annotated[Session, Depends(get_session)]
 def get_student_service(session: SessionDep):
     return StudentService(session, StudentRepository(session))
 
-def get_course_service():
-    return CourseService(course_repository)
+def get_course_service(session: SessionDep):
+    return CourseService(session, CourseRepository(session))
 
-def get_enrollment_service():
-    return EnrollmentService(enrollment_repository, student_repository, course_repository)
+def get_enrollment_service(session: SessionDep):
+    return EnrollmentService(
+        enrollment_repository,
+        StudentRepository(session),
+        CourseRepository(session),
+    )

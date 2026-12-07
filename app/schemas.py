@@ -34,6 +34,8 @@ class CourseCreate(BaseModel):
     title: CourseTitle
 
 class CourseRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     title: CourseTitle
 
