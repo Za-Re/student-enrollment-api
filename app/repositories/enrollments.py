@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Enrollment
+from app.models import Enrollment, Course, Student
 
 class EnrollmentRepository:
     def __init__(self, session: Session):
@@ -23,3 +23,18 @@ class EnrollmentRepository:
     def list_all(self) -> list[Enrollment]:
         stmt = select(Enrollment).order_by(Enrollment.id)
         return list(self.session.scalars(stmt))
+
+    def report(self, student_id: int | None = None):
+        stmt = (
+            select(
+                Enrollment.id.label("enrollment_id"),
+                Student.name.label("student_name"),
+                Course.title.label("course_title"),
+            )
+            .join(Student, Student.id == Enrollment.student_id)
+            .join(Course, Course.id == Enrollment.course_id)
+            .order_by(Course.title, Student.name)
+        )
+        if student_id is not None:
+            stmt = stmt.where(Enrollment.student_id == student_id)
+        return self.session.execute(stmt).all()

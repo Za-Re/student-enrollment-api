@@ -47,3 +47,6 @@ class EnrollmentService:
 
     def list_enrollments(self) -> list[Enrollment]:
         return self.repository.list_all()
+
+    def enrollment_report(self, student_id: int | None = None):
+        return self.repository.report(student_id)

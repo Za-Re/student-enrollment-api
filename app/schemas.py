@@ -49,3 +49,10 @@ class EnrollmentRead(BaseModel):
     id: int
     student_id: StudentId
     course_id: CourseId
+
+class EnrollmentReport(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    enrollment_id: int
+    student_name: str
+    course_title: str
