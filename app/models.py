@@ -23,3 +23,10 @@ class Enrollment(Base):
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"))
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
