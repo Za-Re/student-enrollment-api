@@ -11,8 +11,8 @@ class CourseService:
         self.session = session
         self.repository = repository
 
-    def create_course(self, title: str) -> Course:
-        course = self.repository.add(title)
+    def create_course(self, title: str, description: str | None) -> Course:
+        course = self.repository.add(title, description)
         self.session.commit()
         return course
 

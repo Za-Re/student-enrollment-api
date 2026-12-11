@@ -18,7 +18,7 @@ CourseTitleQuery = Annotated[
 @router.post("", response_model=CourseRead, status_code=201)
 def create_course(course_data: CourseCreate,
                   service: Annotated[CourseService, Depends(get_course_service)]):
-    return service.create_course(course_data.title)
+    return service.create_course(course_data.title, course_data.description)
 
 @router.get("", response_model=list[CourseRead])
 def get_courses(service: Annotated[CourseService, Depends(get_course_service)],

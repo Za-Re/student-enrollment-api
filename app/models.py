@@ -14,6 +14,7 @@ class Course(Base):
 
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     title: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str | None] = mapped_column(String(500))
 
 class Enrollment(Base):
     __tablename__ = "enrollments"

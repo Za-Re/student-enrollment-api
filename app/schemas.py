@@ -11,6 +11,11 @@ CourseTitle = Annotated[
     StringConstraints(min_length=1, max_length=100, strip_whitespace=True)
 ]
 
+CourseDescription = Annotated[
+    str | None,
+    StringConstraints(min_length=1, max_length=500, strip_whitespace=True)
+]
+
 StudentId = Annotated[
     int,
     Field(gt=0)
@@ -28,16 +33,18 @@ class StudentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     
     id: int
-    name: StudentName
+    name: str
 
 class CourseCreate(BaseModel):
     title: CourseTitle
+    description: CourseDescription = None
 
 class CourseRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     
     id: int
-    title: CourseTitle
+    title: str
+    description: str | None
 
 class EnrollmentCreate(BaseModel):
     student_id: StudentId
@@ -47,8 +54,8 @@ class EnrollmentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     
     id: int
-    student_id: StudentId
-    course_id: CourseId
+    student_id: int
+    course_id: int
 
 class EnrollmentReport(BaseModel):
     model_config = ConfigDict(from_attributes=True)

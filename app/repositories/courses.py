@@ -7,8 +7,8 @@ class CourseRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def add(self, title: str) -> Course:
-        course = Course(title=title)
+    def add(self, title: str, description: str | None) -> Course:
+        course = Course(title=title, description=description)
         self.session.add(course)
         self.session.flush()
         return course
