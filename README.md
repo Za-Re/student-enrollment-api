@@ -17,6 +17,17 @@ docker compose run --rm backend python -m app.seed    # optional demo data, safe
 
 API: http://127.0.0.1:8000 · Interactive docs: http://127.0.0.1:8000/docs
 
+## Backup & restore
+
+```bash
+mkdir -p backups
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/app.dump
+
+# restore into a separate, empty database
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" restore_check'
+docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d restore_check --no-owner' < backups/app.dump
+```
+
 ## Endpoints
 
 | Method | Path                                | Body                                | Success |
