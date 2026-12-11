@@ -1,23 +1,18 @@
 # student-enrollment-api
 
-Student and course enrollment API built with FastAPI.
+Student and course enrollment API built with FastAPI and PostgreSQL.
 
 ## Requirements
 
-- Python 3.12+
-
-## Setup
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+- Docker with Docker Compose
 
 ## Run
 
 ```bash
-uvicorn app.main:app --reload
+cp .env.example .env          # set your own values
+docker compose up -d --build db backend
+docker compose run --rm backend alembic upgrade head
+docker compose run --rm backend python -m app.seed    # optional demo data, safe to rerun
 ```
 
 API: http://127.0.0.1:8000 · Interactive docs: http://127.0.0.1:8000/docs
