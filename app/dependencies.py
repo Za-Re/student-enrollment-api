@@ -7,9 +7,11 @@ from app.database import SessionLocal
 from app.repositories.courses import CourseRepository
 from app.repositories.enrollments import EnrollmentRepository
 from app.repositories.students import StudentRepository
+from app.repositories.users import UserRepository
 from app.services.courses import CourseService
 from app.services.enrollments import EnrollmentService
 from app.services.students import StudentService
+from app.services.auth import AuthService
 
 def get_session():
     with SessionLocal() as session:
@@ -30,3 +32,6 @@ def get_enrollment_service(session: SessionDep):
         StudentRepository(session),
         CourseRepository(session),
     )
+
+def get_auth_service(session: SessionDep):
+    return AuthService(UserRepository(session))
