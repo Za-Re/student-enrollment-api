@@ -30,28 +30,36 @@ docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d restore_check
 
 ## Endpoints
 
-| Method | Path                                | Body                                | Success |
-|--------|-------------------------------------|-------------------------------------|---------|
-| GET    | `/health`                           |                                     | 200     |
-| POST   | `/students`                         | `{"name": "Sara"}`                  | 201     |
-| GET    | `/students?name=sa`                 |                                     | 200     |
-| GET    | `/students/{student_id}`            |                                     | 200     |
-| POST   | `/courses`                          | `{"title": "Databases"}`            | 201     |
-| GET    | `/courses?title=data`               |                                     | 200     |
-| GET    | `/courses/{course_id}`              |                                     | 200     |
-| POST   | `/enrollments`                      | `{"student_id": 1, "course_id": 1}` | 201     |
-| GET    | `/enrollments`                      |                                     | 200     |
-| GET    | `/reports/enrollments?student_id=1` |                                     | 200     |
+| Method | Path                                | Body                                         | Auth  | Success |
+|--------|-------------------------------------|----------------------------------------------|-------|---------|
+| GET    | `/health`                           |                                              |       | 200     |
+| POST   | `/auth/login`                       | `{"username": "demo", "password": "..."}`    |       | 200     |
+| POST   | `/students`                         | `{"name": "Sara"}`                           | Token | 201     |
+| GET    | `/students?name=sa`                 |                                              | Token | 200     |
+| GET    | `/students/{student_id}`            |                                              | Token | 200     |
+| POST   | `/courses`                          | `{"title": "Databases", "description": "…"}` | Token | 201     |
+| GET    | `/courses?title=data`               |                                              |       | 200     |
+| GET    | `/courses/{course_id}`              |                                              |       | 200     |
+| POST   | `/enrollments`                      | `{"student_id": 1, "course_id": 1}`          | Token | 201     |
+| GET    | `/enrollments`                      |                                              | Token | 200     |
+| GET    | `/reports/enrollments?student_id=1` |                                              | Token | 200     |
+
+Protected routes need `Authorization: Bearer <token>`; tokens expire after 30 minutes. The demo user is `demo`, with the password from `DEMO_USER_PASSWORD` in `.env`.
 
 ```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/auth/login -H "Content-Type: application/json" \
+  -d '{"username":"demo","password":"<DEMO_USER_PASSWORD>"}' \
+  | python3 -c 'import sys, json; print(json.load(sys.stdin)["access_token"])')
+AUTH="Authorization: Bearer $TOKEN"
+
 curl -i http://127.0.0.1:8000/health
-curl -i -X POST http://127.0.0.1:8000/students -H "Content-Type: application/json" -d '{"name":"Sara"}'
-curl -i "http://127.0.0.1:8000/students?name=sa"
-curl -i http://127.0.0.1:8000/students/1
-curl -i -X POST http://127.0.0.1:8000/courses -H "Content-Type: application/json" -d '{"title":"Databases"}'
+curl -i -X POST http://127.0.0.1:8000/students -H "$AUTH" -H "Content-Type: application/json" -d '{"name":"Sara"}'
+curl -i "http://127.0.0.1:8000/students?name=sa" -H "$AUTH"
+curl -i http://127.0.0.1:8000/students/1 -H "$AUTH"
+curl -i -X POST http://127.0.0.1:8000/courses -H "$AUTH" -H "Content-Type: application/json" -d '{"title":"Databases","description":"SQL basics"}'
 curl -i "http://127.0.0.1:8000/courses?title=data"
 curl -i http://127.0.0.1:8000/courses/1
-curl -i -X POST http://127.0.0.1:8000/enrollments -H "Content-Type: application/json" -d '{"student_id":1,"course_id":1}'
-curl -i http://127.0.0.1:8000/enrollments
-curl -i "http://127.0.0.1:8000/reports/enrollments?student_id=1"
+curl -i -X POST http://127.0.0.1:8000/enrollments -H "$AUTH" -H "Content-Type: application/json" -d '{"student_id":1,"course_id":1}'
+curl -i http://127.0.0.1:8000/enrollments -H "$AUTH"
+curl -i "http://127.0.0.1:8000/reports/enrollments?student_id=1" -H "$AUTH"
 ```

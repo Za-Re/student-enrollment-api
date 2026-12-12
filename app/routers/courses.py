@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query, Depends
 
 from app.schemas import CourseCreate, CourseRead
-from app.dependencies import get_course_service
+from app.dependencies import get_course_service, get_current_user
 from app.services.courses import CourseNotFoundError, CourseService
 
 router = APIRouter(prefix="/courses", tags=["courses"])
@@ -15,7 +15,7 @@ CourseTitleQuery = Annotated[
     Query(min_length=1)
 ]
 
-@router.post("", response_model=CourseRead, status_code=201)
+@router.post("", response_model=CourseRead, status_code=201, dependencies=[Depends(get_current_user)])
 def create_course(course_data: CourseCreate,
                   service: Annotated[CourseService, Depends(get_course_service)]):
     return service.create_course(course_data.title, course_data.description)

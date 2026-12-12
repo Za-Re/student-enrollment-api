@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query, Depends
 
 from app.schemas import StudentCreate, StudentRead
-from app.dependencies import get_student_service
+from app.dependencies import get_student_service, get_current_user
 from app.services.students import StudentNotFoundError, StudentService
 
-router = APIRouter(prefix="/students", tags=["students"])
+router = APIRouter(prefix="/students", tags=["students"], dependencies=[Depends(get_current_user)])
 
 StudentID = Annotated[int, Path(gt=0)]
 

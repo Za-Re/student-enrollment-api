@@ -2,11 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.dependencies import get_enrollment_service
+from app.dependencies import get_enrollment_service, get_current_user
 from app.schemas import EnrollmentReport
 from app.services.enrollments import EnrollmentService
 
-router = APIRouter(prefix="/reports", tags=["reports"])
+router = APIRouter(prefix="/reports", tags=["reports"], dependencies=[Depends(get_current_user)])
 
 StudentIdQuery = Annotated[
     int | None, 
