@@ -19,6 +19,29 @@
   <h2>Courses</h2>
   <ul id="courses"></ul>
 
+  <h2>Create student</h2>
+  <form id="student-form">
+    <label>Name <input id="student-name" required></label>
+    <button type="submit">Create</button>
+  </form>
+  <p id="student-result"></p>
+
+  <h2>Enroll</h2>
+  <form id="enroll-form">
+    <label>Student ID <input id="enroll-student" type="number" min="1" required></label>
+    <label>Course ID <input id="enroll-course" type="number" min="1" required></label>
+    <button type="submit">Enroll</button>
+  </form>
+  <p id="enroll-result"></p>
+
+  <h2>Report</h2>
+  <form id="report-form">
+    <label>Student ID (optional) <input id="report-student" type="number" min="1"></label>
+    <button type="submit">Show report</button>
+  </form>
+  <p id="report-status"></p>
+  <ul id="report"></ul>
+  
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

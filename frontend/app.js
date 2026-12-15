@@ -27,7 +27,7 @@ async function loadCourses() {
     const list = document.getElementById("courses");
     list.replaceChildren(...courses.map(c => {
       const li = document.createElement("li");
-      li.textContent = c.title;
+      li.textContent = `#${c.id} ${c.title}`;
       return li;
     }));
   } catch (error) {
@@ -54,7 +54,63 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
 
 document.getElementById("logout").addEventListener("click", () => {
   token = null;
+  document.getElementById("report").replaceChildren();
+  for (const id of ["report-status", "student-result", "enroll-result"]) {
+    document.getElementById(id).textContent = "";
+  }
   showStatus("Logged out");
+});
+
+document.getElementById("student-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const result = document.getElementById("student-result");
+  const nameInput = document.getElementById("student-name");
+  try {
+    const student = await api("/students", {
+      method: "POST",
+      body: JSON.stringify({ name: nameInput.value }),
+    });
+    result.textContent = `Created student #${student.id} ${student.name}`;
+    nameInput.value = "";
+  } catch (error) {
+    result.textContent = `Error: ${error.message}`;
+  }
+});
+
+document.getElementById("enroll-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const result = document.getElementById("enroll-result");
+  try {
+    await api("/enrollments", {
+      method: "POST",
+      body: JSON.stringify({
+        student_id: Number(document.getElementById("enroll-student").value),
+        course_id: Number(document.getElementById("enroll-course").value),
+      }),
+    });
+    result.textContent = "Enrolled";
+  } catch (error) {
+    result.textContent = `Error: ${error.message}`;
+  }
+});
+
+document.getElementById("report-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.getElementById("report-status");
+  const list = document.getElementById("report");
+  const id = document.getElementById("report-student").value;
+  try {
+    const rows = await api(id ? `/reports/enrollments?student_id=${id}` : "/reports/enrollments");
+    list.replaceChildren(...rows.map(r => {
+      const li = document.createElement("li");
+      li.textContent = `${r.student_name} – ${r.course_title}`;
+      return li;
+    }));
+    status.textContent = rows.length ? "" : "No enrollments";
+  } catch (error) {
+    list.replaceChildren();
+    status.textContent = `Error: ${error.message}`;
+  }
 });
 
 loadCourses();
